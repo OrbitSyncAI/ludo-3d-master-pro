@@ -28,6 +28,7 @@ const DEFAULT_STATE = {
   completedSnakesStages: {}, // { [stageNum]: stars } for Snakes 300 Stages
   claimedMilestones: [],
   claimedSnakesMilestones: [],
+  claimedEventRewards: [], // e.g. ['xmas_gift_welcome', 'ny_gift_countdown']
   lastDailySpinTime: 0, // timestamp
   bonusSpinsAvailable: 1, // earned 1 every 5 levels
   equipped: {
@@ -478,6 +479,25 @@ class EconomyManager {
       console.error('Failed to import backup JSON', e);
       return false;
     }
+  }
+
+  isEventRewardClaimed(rewardId) {
+    if (!Array.isArray(this.data.claimedEventRewards)) {
+      this.data.claimedEventRewards = [];
+    }
+    return this.data.claimedEventRewards.includes(rewardId);
+  }
+
+  claimEventReward(rewardId, coins = 0, gems = 0, bonusSpins = 0) {
+    if (this.isEventRewardClaimed(rewardId)) return false;
+    this.data.claimedEventRewards.push(rewardId);
+    this.data.coins = (this.data.coins || 0) + coins;
+    this.data.gems = (this.data.gems || 0) + gems;
+    if (bonusSpins > 0) {
+      this.data.bonusSpinsAvailable = (this.data.bonusSpinsAvailable || 0) + bonusSpins;
+    }
+    this.saveState();
+    return true;
   }
 }
 

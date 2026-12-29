@@ -17,6 +17,7 @@ import { economy } from './economyState.js';
 import { LEVELS, MILESTONES } from './levelsData.js';
 import { SNAKES_STAGES, SNAKES_MILESTONES } from './snakesLevelsData.js';
 import { SHOP_CATALOG } from './shopData.js';
+import { HOLIDAY_EVENTS } from './eventsData.js';
 import { LuckyWheel } from './luckyWheel.js';
 import {
   PUBLISHER_INFO,
@@ -264,10 +265,35 @@ export class HomeUIManager {
     return this.renderHomeMenu();
   }
 
-  // 1. Home Menu Hub (5 Vibrant, 100% Clickable Cards + Copyright Footer)
+  // 1. Home Menu Hub (Holiday Events + 7 Vibrant, 100% Clickable Cards)
   renderHomeMenu() {
     const hasBonus = (economy.data.bonusSpinsAvailable || 0) > 0;
+    const xmasUnclaimed = HOLIDAY_EVENTS.christmas.rewards.filter(r => !economy.isEventRewardClaimed(r.id)).length;
+    const nyUnclaimed = HOLIDAY_EVENTS.newyear.rewards.filter(r => !economy.isEventRewardClaimed(r.id)).length;
     return `
+      <!-- Seasonal Holiday Events Strip (Christmas 2026 & New Year 2027) -->
+      <div class="holiday-events-strip">
+        <div class="event-mini-card event-christmas" id="btn-open-xmas-event">
+          <div class="event-mini-snow">❄️</div>
+          <div class="event-mini-top">
+            <span class="event-mini-badge">🎄 LIVE</span>
+            ${xmasUnclaimed > 0 ? `<span class="event-dot-badge">${xmasUnclaimed} GIFT</span>` : `<span class="event-dot-claimed">DONE</span>`}
+          </div>
+          <h4>Christmas 2026</h4>
+          <p>Santa's Free Gifts & Gems</p>
+        </div>
+
+        <div class="event-mini-card event-newyear" id="btn-open-ny-event">
+          <div class="event-mini-snow">✨</div>
+          <div class="event-mini-top">
+            <span class="event-mini-badge">🎆 2027</span>
+            ${nyUnclaimed > 0 ? `<span class="event-dot-badge">${nyUnclaimed} GIFT</span>` : `<span class="event-dot-claimed">DONE</span>`}
+          </div>
+          <h4>New Year Gala</h4>
+          <p>Mega Coins & Lucky Spins</p>
+        </div>
+      </div>
+
       <div class="daily-banner" id="btn-quick-spin">
         <div class="banner-text">
           <span class="banner-badge">${hasBonus ? '🌟 BONUS SPIN READY' : 'DAILY FORTUNE'}</span>
@@ -1678,6 +1704,22 @@ export class HomeUIManager {
   }
 
   bindContentEvents() {
+    const xmasBtn = this.container.querySelector('#btn-open-xmas-event');
+    if (xmasBtn) {
+      xmasBtn.addEventListener('click', () => {
+        sounds.playButtonClick();
+        this.openEventsModal('christmas');
+      });
+    }
+
+    const nyBtn = this.container.querySelector('#btn-open-ny-event');
+    if (nyBtn) {
+      nyBtn.addEventListener('click', () => {
+        sounds.playButtonClick();
+        this.openEventsModal('newyear');
+      });
+    }
+
     const quickSpin = this.container.querySelector('#btn-quick-spin');
     if (quickSpin) {
       quickSpin.addEventListener('click', () => {
@@ -2019,6 +2061,104 @@ export class HomeUIManager {
           });
         }
       }
+    });
+  }
+
+  // Seasonal Holiday Events Modal (Christmas 2026 & New Year 2027)
+  openEventsModal(eventKey = 'christmas') {
+    const evt = HOLIDAY_EVENTS[eventKey] || HOLIDAY_EVENTS.christmas;
+    const isXmas = eventKey === 'christmas';
+
+    const rewardsHtml = evt.rewards.map(r => {
+      const claimed = economy.isEventRewardClaimed(r.id);
+      const rewardParts = [];
+      if (r.coins > 0) rewardParts.push(`<span>🪙 ${r.coins.toLocaleString()}</span>`);
+      if (r.gems > 0) rewardParts.push(`<span>💎 ${r.gems}</span>`);
+      if (r.bonusSpins > 0) rewardParts.push(`<span>🎡 +${r.bonusSpins} Spin</span>`);
+
+      return `
+        <div class="event-reward-card ${claimed ? 'claimed' : ''}">
+          <div class="event-reward-icon">${r.icon}</div>
+          <div class="event-reward-info">
+            <div class="event-reward-title-row">
+              <strong>${r.title}</strong>
+              <span class="event-reward-tag">${r.tag}</span>
+            </div>
+            <p>${r.description}</p>
+            <div class="event-reward-pills">${rewardParts.join('')}</div>
+          </div>
+          <button
+            class="btn-claim-event ${claimed ? 'is-claimed' : ''}"
+            data-event-reward-id="${r.id}"
+            data-coins="${r.coins}"
+            data-gems="${r.gems}"
+            data-spins="${r.bonusSpins || 0}"
+            ${claimed ? 'disabled' : ''}
+          >
+            ${claimed ? 'CLAIMED ✅' : 'CLAIM'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    this.legalModal.classList.remove('hidden');
+    this.legalModal.innerHTML = `
+      <div class="modal-card events-modal-card ${isXmas ? 'theme-xmas' : 'theme-newyear'}">
+        <div class="events-modal-header">
+          <div>
+            <span class="events-date-pill">${evt.badge} • ${evt.dates}</span>
+            <h2>${evt.icon} ${evt.title}</h2>
+            <p>${evt.subtitle}</p>
+          </div>
+          <button class="btn-close-events" id="btn-close-events">✕</button>
+        </div>
+
+        <div class="events-tab-switch">
+          <button class="event-tab-btn ${isXmas ? 'active' : ''}" data-switch-event="christmas">🎄 Christmas 2026</button>
+          <button class="event-tab-btn ${!isXmas ? 'active' : ''}" data-switch-event="newyear">🎆 New Year 2027</button>
+        </div>
+
+        <div class="events-rewards-list">
+          ${rewardsHtml}
+        </div>
+      </div>
+    `;
+
+    const closeBtn = this.legalModal.querySelector('#btn-close-events');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        sounds.playButtonClick();
+        this.legalModal.classList.add('hidden');
+        this.render();
+      });
+    }
+
+    this.legalModal.querySelectorAll('[data-switch-event]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sounds.playButtonClick();
+        this.openEventsModal(btn.getAttribute('data-switch-event'));
+      });
+    });
+
+    this.legalModal.querySelectorAll('.btn-claim-event:not([disabled])').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rewardId = btn.getAttribute('data-event-reward-id');
+        const coins = parseInt(btn.getAttribute('data-coins') || '0', 10);
+        const gems = parseInt(btn.getAttribute('data-gems') || '0', 10);
+        const spins = parseInt(btn.getAttribute('data-spins') || '0', 10);
+
+        if (economy.claimEventReward(rewardId, coins, gems, spins)) {
+          sounds.playVictoryFanfare ? sounds.playVictoryFanfare() : sounds.playButtonClick();
+          confetti({
+            particleCount: 95,
+            spread: 75,
+            origin: { y: 0.6 },
+            colors: isXmas ? ['#ef4444', '#22c55e', '#facc15', '#ffffff'] : ['#f59e0b', '#a855f7', '#38bdf8', '#fde047']
+          });
+          this.updateWalletDisplay();
+          this.openEventsModal(eventKey);
+        }
+      });
     });
   }
 }
