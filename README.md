@@ -84,3 +84,10 @@ In Android Studio:
 1. Go to `Build > Generate Signed Bundle / APK`.
 2. Choose `Android App Bundle (.aab)` for Google Play Store upload.
 3. Sign with your release keystore and upload directly to Google Play Console!
+
+
+## Latest Release: v1.3.10 (New Year 2027 & 23+ Auto-Events)
+- **23+ Automatic Festivals** across all 12 months (Hindu, Muslim, Christian, Sikh, National & Seasonal) — zero app update needed.
+- **Dynamic Festival Splash Icon & Badge** matching the active date.
+- **Interactive Events Modal** with claimable Coins, Diamonds & Bonus Spins and confetti.
+- **Direct Android APK Download:** https://github.com/OrbitSyncAI/ludo-3d-master-pro/releases/download/v1.3.10/Ludo-3D-Master-Pro.apk

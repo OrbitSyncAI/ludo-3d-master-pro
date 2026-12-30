@@ -198,3 +198,10 @@ D:\Antigravity\My Project Gaming\
 ├── project_setup.md            # Complete deployment and execution guide
 └── vite.config.js              # Build bundler configuration
 ```
+
+
+## v1.3.10 — Dynamic Year-Round Events & New Year 2027 Gala (Dec 2026)
+- **Automatic 12-Month Festival Engine (`src/eventsData.js`):** 23+ festivals across Hindu, Muslim, Christian, Sikh, National, and Seasonal calendars (New Year 2027, Lohri, Makar Sankranti, Republic Day, Vasant Panchami, Ramadan Kareem, Maha Shivratri, Holi, Eid-ul-Fitr, Ram Navami, Baisakhi, Easter, Buddha Purnima, Eid-ul-Adha, Summer Carnival, Islamic New Year, Monsoon Magic, Independence Day, Raksha Bandhan, Janmashtami, Ganesh Chaturthi, Navratri/Dussehra, Diwali, Guru Nanak Jayanti/Gurpurab, Children's Day, Christmas Wonder).
+- **Dynamic Splash Screen (`src/splashScreen.js`):** Automatically updates the opening festival emblem and badge based on the current date (`getActiveFestival()`) with zero app update required; calibrated to `120 FPS ULTRA`.
+- **Interactive Events Modal (`src/homeUI.js`):** Claimable Coins, Diamonds & Bonus Lucky Spins with confetti celebrations and permanent save (`claimedEventRewards` in `src/economyState.js`).
+- **Pending Launcher Icon Enhancement:** Ready for festive Ludo 3D New Year 2027 & dynamic `<activity-alias>` launcher icon swap once icon assets are generated/supplied.
