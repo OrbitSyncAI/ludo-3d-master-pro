@@ -4,6 +4,7 @@
  */
 
 import { sounds } from './audio.js';
+import { getActiveFestival } from './eventsData.js';
 
 export class SplashScreen {
   constructor(container, onComplete) {
@@ -14,6 +15,7 @@ export class SplashScreen {
   }
 
   show() {
+    const activeFestival = getActiveFestival();
     this.splashEl = document.createElement('div');
     this.splashEl.id = 'game-splash-screen';
     this.splashEl.innerHTML = `
@@ -28,10 +30,10 @@ export class SplashScreen {
       </div>
 
       <div class="splash-content">
-        <!-- Floating Royal Emblem -->
+        <!-- Floating Dynamic Festival Emblem (Auto-updates by date!) -->
         <div class="splash-emblem-wrapper">
           <div class="splash-crown-aura"></div>
-          <div class="splash-crown-icon">👑</div>
+          <div class="splash-crown-icon">${activeFestival.icon || '👑'}</div>
           <div class="splash-orbit-ring">
             <span class="gem-orbit gem-red"></span>
             <span class="gem-orbit gem-green"></span>
@@ -42,7 +44,7 @@ export class SplashScreen {
 
         <!-- 3D Brand Title -->
         <div class="splash-brand-block">
-          <div class="splash-brand-top">THE ROYAL EXPERIENCE</div>
+          <div class="splash-brand-top">${activeFestival.badge}</div>
           <h1 class="splash-game-title">
             <span class="title-ludo">LUDO 3D</span>
             <span class="title-master">MASTER PRO</span>
